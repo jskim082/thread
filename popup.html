@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>바이럴훅 라이트</title>
+<style>
+  :root { --bg:#14121a; --fg:#efe9f7; --sub:#a49bb5; --line:#2b2635; --key:#7c5cf5; --ok:#34d399; --bad:#f87171; }
+  * { box-sizing:border-box; margin:0; padding:0 }
+  body { width:360px; background:var(--bg); color:var(--fg);
+         font-family:"Pretendard","Malgun Gothic",sans-serif; font-size:13px; line-height:1.6; padding:16px }
+  h1 { font-size:15px; font-weight:800; margin-bottom:2px }
+  h1 em { font-style:normal; color:var(--key); font-size:12px }
+  .sub { color:var(--sub); font-size:12px; margin-bottom:14px }
+
+  .step { display:flex; gap:8px; align-items:flex-start; margin:12px 0 6px }
+  .step b { background:var(--key); color:#fff; width:18px; height:18px; border-radius:50%;
+            display:grid; place-items:center; font-size:11px; flex:0 0 auto; margin-top:1px }
+  .step span { font-weight:700 }
+
+  a.link { display:block; background:var(--key); color:#fff; text-decoration:none;
+           text-align:center; padding:9px; border-radius:9px; font-weight:700; margin:6px 0 }
+  a.link:hover { background:#6b4ae8 }
+
+  input { width:100%; background:#1d1926; border:1px solid var(--line); color:var(--fg);
+          border-radius:8px; padding:9px 10px; font-family:inherit; font-size:13px }
+  input:focus { outline:none; border-color:var(--key) }
+  select { width:100%; background:#1d1926; border:1px solid var(--line); color:var(--fg);
+           border-radius:8px; padding:8px 10px; font-family:inherit; font-size:12px; margin-top:6px }
+
+  .row { display:flex; gap:6px; margin-top:6px }
+  button { background:var(--key); border:0; color:#fff; border-radius:8px; padding:9px 12px;
+           font-family:inherit; font-weight:700; font-size:13px; cursor:pointer; flex:1 }
+  button:hover { background:#6b4ae8 }
+  button.ghost { background:#262130; color:var(--sub) }
+  button:disabled { opacity:.5; cursor:default }
+
+  .msg { margin-top:10px; font-size:12px; min-height:16px }
+  .msg.ok { color:var(--ok) } .msg.bad { color:var(--bad) }
+  .note { color:var(--sub); font-size:11.5px; margin-top:8px; padding-top:8px; border-top:1px solid var(--line) }
+  .note b { color:var(--fg) }
+</style></head>
+<body>
+
+<h1>🪝 바이럴훅 <em>라이트</em></h1>
+<div class="sub">잘 된 글을 내 글로 바꿔 스레드에 올립니다.</div>
+
+<div class="step"><b>1</b><span>제미나이 키를 무료로 받습니다</span></div>
+<a class="link" id="issue" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">
+  구글 AI 스튜디오에서 키 받기 ↗
+</a>
+<div class="sub" style="margin:0">
+  로그인 → <b>[Create API key]</b> → 만들어진 키를 복사하세요. <b>무료</b>이고 카드도 안 넣습니다.
+</div>
+
+<div class="step"><b>2</b><span>여기에 붙여넣습니다</span></div>
+<input id="key" type="password" placeholder="AIza... 로 시작하는 키를 붙여넣으세요" autocomplete="off">
+<div class="row">
+  <button id="save">확인하고 저장</button>
+  <button id="clear" class="ghost" style="flex:0 0 auto">지우기</button>
+</div>
+<div class="msg" id="msg"></div>
+
+<div class="note">
+  🔒 키는 <b>이 컴퓨터에만</b> 저장됩니다. 저희 서버로 보내지 않습니다 — 저희는 서버가 없습니다.<br>
+  글을 만들 때만 구글로 바로 갑니다.
+</div>
+
+<script src="popup.js"></script>
+</body></html>

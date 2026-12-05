@@ -1,0 +1,440 @@
+/* 🙂 **이모지 글꼴을 반드시 함께 적는다** (2026-09-04).
+     사장님 화면에서 원본 글 끝의 이모지가 **점선 네모**로 보였다. 글자가 깨진 게 아니라
+     Pretendard·맑은 고딕에 그 글리프가 없어서 «그릴 글꼴이 없다» 는 표시가 뜬 것이다.
+     (실제로 파서에 이모지를 통과시켜 보면 온전히 살아 나온다 — 보이기만의 문제였다)
+   ⚠️ font-family 를 새로 적을 때 이모지 글꼴을 빼면 그 자리만 다시 네모가 된다.
+     `font-family: inherit` 인 곳은 저절로 따라오므로 손댈 필요 없다. */
+/* src/panel.css — 오른쪽 작업 패널.
+   🎬 **촬영을 전제로 크기를 잡았다.** 화면 녹화에서 글자가 안 읽히면 영상이 죽는다.
+      · 본문·결과 글은 14px 이상
+      · 단계 번호는 눈에 띄게(원형 보라 배지)
+      · 아직 못 하는 단계는 흐리게 — 말로 설명 안 해도 순서가 보인다 */
+
+#vhl-panel {
+  position: fixed; top: 0; right: 0; z-index: 2147483000;
+  width: 380px; height: 100vh; overflow-y: auto;
+  background: #14121a; color: #efe9f7;
+  font-family: "Pretendard", "Malgun Gothic", "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji", sans-serif; font-size: 13.5px; line-height: 1.65;
+  border-left: 1px solid #2b2635; box-shadow: -8px 0 32px rgba(0,0,0,.35);
+  padding: 10px 12px 18px;
+}
+/* 🖐 **접기 기능을 뺐다** (사장님 지시 2026-09-03: "탭 안접히게 해줘").
+     실수로 접히면 되돌릴 손잡이가 화면 밖으로 밀려 나가서 다시 펼 방법이 애매해졌다.
+     이 패널이 이 확장의 본체다 — 접을 이유가 없다. */
+#vhl-panel * { box-sizing: border-box; }
+
+.vhl-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.vhl-logo { font-weight: 800; font-size: 15px; }
+.vhl-logo em { font-style: normal; color: #a78bfa; font-size: 12px; }
+.vhl-x { background: none; border: 0; color: #a49bb5; font-size: 18px; cursor: pointer; padding: 2px 6px; }
+
+/* ── 단계 머리 ── */
+.vhl-step { display: flex; align-items: center; gap: 7px; margin: 9px 0 4px; }
+.vhl-step b {
+  background: #3a3348; color: #a49bb5; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 11px; flex: 0 0 auto;
+}
+.vhl-step.done b { background: #7c5cf5; color: #fff; }
+.vhl-step span { font-weight: 700; font-size: 13.5px; }
+
+.vhl-box { background: #1b1724; border: 1px solid #2b2635; border-radius: 10px; padding: 8px 10px; }
+/* 아직 할 수 없는 단계 — 흐리게 두되 **숨기지 않는다.** 앞으로 뭘 하는지 보여야 한다. */
+.vhl-box.off { opacity: .38; pointer-events: none; }
+
+.vhl-hint { color: #a49bb5; font-size: 12.5px; }
+.vhl-hint b { color: #efe9f7; }
+.vhl-lbl { color: #a49bb5; font-size: 11px; margin: 7px 0 4px; }
+.vhl-note { color: #8b8299; font-size: 11.5px; margin-top: 7px; }
+
+/* ── 원본 ── */
+/* 원본 상자 — 자식(-au/-tx)만 꾸며 두고 바깥은 비어 있었다(2026-09-04 점검).
+   눈에 띄는 고장은 아니었지만, class 를 쓰면서 CSS 가 모르는 상태를 남기면
+   다음에 진짜로 빠뜨렸을 때 알아챌 수 없다. */
+.vhl-src { display: block; }
+.vhl-src-au { color: #a78bfa; font-weight: 700; font-size: 12.5px; }
+/* 원본은 «무엇을 골랐는지» 만 알면 된다 — 두 줄로 접는다. 자리를 아껴 결과 글에 준다. */
+.vhl-src-tx {
+  margin: 4px 0 7px; color: #d8d1e4; font-size: 12.5px; line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; word-break: keep-all; overflow-wrap: break-word;
+}
+
+/* ── 입력 ── */
+.vhl-in {
+  width: 100%; background: #221d2e; border: 1px solid #322c40; color: #efe9f7;
+  border-radius: 8px; padding: 9px 10px; font-family: inherit; font-size: 13px; margin-top: 6px;
+}
+.vhl-in:focus { outline: none; border-color: #7c5cf5; }
+.vhl-in::placeholder { color: #6e667e; }
+
+.vhl-row { display: flex; gap: 6px; align-items: center; }
+.vhl-row .vhl-in { flex: 1; }
+.vhl-row2 { display: flex; gap: 7px; margin-top: 9px; }
+.vhl-row2 .vhl-go { flex: 1; }
+
+/* ── 칩 ── */
+.vhl-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.vhl-chip {
+  background: #262130; border: 1px solid #322c40; color: #b9b1c7;
+  border-radius: 999px; padding: 5px 10px; font-family: inherit; font-size: 12.5px;
+  font-weight: 600; cursor: pointer;
+}
+.vhl-chip:hover { border-color: #4b4260; }
+.vhl-chip.on { background: #7c5cf5; border-color: #7c5cf5; color: #fff; }
+
+/* ── 버튼 ── */
+.vhl-go {
+  width: 100%; background: #7c5cf5; border: 0; color: #fff; border-radius: 9px;
+  padding: 9px; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+  margin-top: 9px;
+}
+.vhl-go:hover { background: #6b4ae8; }
+.vhl-go.ghost { background: #262130; color: #b9b1c7; }
+.vhl-go:disabled { opacity: .45; cursor: default; }
+.vhl-mini {
+  background: #262130; border: 1px solid #322c40; color: #a49bb5; border-radius: 7px;
+  padding: 5px 9px; font-family: inherit; font-size: 11.5px; cursor: pointer;
+}
+.vhl-mini.go { background: #7c5cf5; border-color: #7c5cf5; color: #fff; font-weight: 700; }
+
+/* ── 결과 글 — 촬영에서 읽혀야 하므로 크게, 다만 **한 화면에 4단계까지** 들어가야 한다
+     (사장님 지시 2026-09-03: "내 계정에 올리기까지 스크롤 안내려도 다 보이게").
+     그래서 높이를 고정하고 **글이 길면 이 칸 안에서만** 스크롤한다 — 패널은 안 밀린다. */
+/* ✏️ **고칠 수 있다는 걸 알린다.** 칸은 원래 고칠 수 있었는데 «출력» 처럼 보여서
+   아무도 안 건드렸다(수강생 요청 2026-09-03). 말로 적어 준다. */
+.vhl-outhead { display: flex; align-items: center; gap: 8px; margin: 8px 0 5px;
+  font-size: 11.5px; color: #8a93a6; }
+.vhl-outhead span { flex: 1; }
+.vhl-outhead b { color: #cfd6e4; }
+.vhl-mini { flex: 0 0 auto; font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  border: 1px solid #33405a; background: #1b2130; color: #cfd6e4; border-radius: 7px; padding: 3px 9px; }
+.vhl-mini:hover { background: #232b3d; border-color: #4a5a7d; }
+.vhl-mini:disabled { opacity: .45; cursor: default; }
+
+.vhl-out {
+  /* 🎬 글이 **잘리지 않고 한눈에** 보여야 한다 (사장님 지시 2026-09-03).
+       그래서 높이를 고정하지 않고 **내용에 맞춰 늘린다**(panel.js 의 autoGrow).
+       대신 아주 긴 글에서 패널이 끝없이 길어지지 않게 상한만 둔다. */
+  width: 100%; min-height: 80px; max-height: 190px; margin-top: 7px;
+  resize: none; overflow-y: auto;
+  /* 🇰🇷 한글은 낱말 중간에서 끊으면 못 읽는다 — «때보/다» 처럼 잘려 보였다(2026-09-03).
+       keep-all 로 낱말을 지키고, 아주 긴 낱말만 어쩔 수 없이 넘긴다. */
+  word-break: keep-all; overflow-wrap: break-word; white-space: pre-wrap;
+  background: #221d2e; border: 1px solid #322c40; color: #efe9f7; border-radius: 9px;
+  padding: 11px; font-family: inherit; font-size: 14px; line-height: 1.72;
+}
+.vhl-out:focus { outline: none; border-color: #7c5cf5; }
+.vhl-cnt { text-align: right; color: #8b8299; font-size: 11px; margin-top: 3px; }
+
+.vhl-wait { color: #a78bfa; font-size: 12.5px; margin-top: 7px; }
+.vhl-wait b { color: #efe9f7; }
+
+/* 📢 **패널 밖 알림 띠** (2026-11-26).
+     [바로 게시] 를 누르면 스레드 작성창이 화면을 덮는다 — 패널 안 메시지는 그 뒤에 가린다.
+     그래서 «실패했다» 는 말을 화면 맨 위에 고정해 띄운다. z-index 는 패널보다도 위.
+   ⚠️ 화면을 덮는 창이 있으니 pointer-events 는 꺼 둔다 — 아래 버튼을 막으면 안 된다. */
+#vhl-toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+  z-index: 2147483647; pointer-events: none; display: none;
+  max-width: 520px; padding: 11px 15px; border-radius: 10px;
+  background: #1b1724; border: 1px solid #322c40; color: #efe9f7;
+  font-family: "Pretendard", "Malgun Gothic", "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji", sans-serif;
+  font-size: 13px; font-weight: 700; line-height: 1.55;
+  box-shadow: 0 10px 30px rgba(0,0,0,.55); word-break: keep-all; overflow-wrap: break-word;
+}
+#vhl-toast.show { display: block; }
+#vhl-toast.bad  { background: #2a1620; border-color: #f87171; color: #fecaca; }
+#vhl-toast.warn { background: #2a2314; border-color: #fbbf24; color: #fde68a; }
+#vhl-toast.ok   { background: #12261f; border-color: #34d399; color: #a7f3d0; }
+
+.vhl-msg { margin-top: 11px; font-size: 12.5px; min-height: 17px; color: #a49bb5; }
+.vhl-msg.ok { color: #34d399; }
+.vhl-msg.bad { color: #f87171; }
+.vhl-msg.warn { color: #fbbf24; }
+
+/* ── 피드 글 **왼쪽**에 붙는 [수집] ──────────────────────────
+   🐛 2026-09-03 — 처음엔 left:-96px 로 뒀는데 **화면 밖으로 나가 안 보였다.**
+      스레드 피드 왼쪽 여백은 55px 안팎이다(실측). 버튼이 그보다 넓으면 잘린다.
+   → 여백에 들어가도록 **작게** 만든다. 글자는 «수집» 두 자만.
+   ⚠️ 창이 좁아 여백이 없어질 때를 대비해 아래에 대비책을 둔다(글 안쪽 위로 올린다). */
+.vhl-pick {
+  /* 🐛 **2026-09-03 — 글 «바깥» 에 두면 잘린다.**
+       left:-50px 로 왼쪽 여백에 띄웠더니, 피드를 감싼 부모가 overflow:hidden 이라
+       버튼이 **세로로 얇게 잘려** 보라색 조각만 남았다. 여백이 있어 보여도 그린다는 보장이 없다.
+     → **글 안쪽**으로 옮긴다. ⋯(더 보기) 왼편이 늘 비어 있어 안전하다. */
+  position: absolute; top: 8px; right: 46px; z-index: 10;
+  background: #7c5cf5; border: 0; color: #fff; border-radius: 999px;
+  padding: 5px 8px; font-family: "Pretendard", "Malgun Gothic", "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji", sans-serif;
+  font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  line-height: 1.2; box-shadow: 0 2px 10px rgba(124,92,245,.45);
+}
+.vhl-pick:hover { background: #6b4ae8; transform: scale(1.06); }
+.vhl-pick.done { background: #34d399; }
+
+/* 아주 좁은 창에서는 ⋯ 와 겹칠 수 있다 → 조금 더 안쪽으로 */
+@media (max-width: 900px) {
+  .vhl-pick { right: 42px; padding: 4px 7px; font-size: 10.5px; }
+}
+
+/* ── 🔑 키 넣는 자리 (2026-09-03) ─────────────────────────────
+   확장 아이콘 팝업에만 두면 처음 쓰는 사람이 그 아이콘을 못 찾는다.
+   «만들기» 를 누르려다 막히는 자리 바로 옆에 둔다. */
+.vhl-headbtns { display: flex; align-items: center; gap: 6px; }
+.vhl-key {
+  background: #2b2438; border: 1px solid #3d3350; color: #c4b8dd;
+  border-radius: 999px; padding: 5px 10px;
+  font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.vhl-key:hover { border-color: #7c5cf5; color: #efe9f7; }
+/* 키가 있으면 초록 — 「지금 쓸 수 있다」가 한눈에 보여야 한다 */
+.vhl-key.on { background: rgba(52,211,153,.14); border-color: rgba(52,211,153,.4); color: #6ee7b7; }
+
+.vhl-keybox { border-color: #4a3d63; background: #1f1a2b; margin-bottom: 4px; }
+.vhl-link {
+  display: block; text-align: center; text-decoration: none;
+  background: #7c5cf5; color: #fff; border-radius: 9px;
+  padding: 10px; font-weight: 800; font-size: 13px; margin: 7px 0;
+}
+.vhl-link:hover { background: #6b4ae8; }
+
+/* ⚠️ 링크 경고 — 「상품 주소를 넣으면 수익이 안 잡힌다」를 넣는 순간 알린다 */
+.vhl-warn {
+  margin-top: 7px; padding: 8px 10px; border-radius: 8px;
+  background: rgba(251,191,36,.12); border: 1px solid rgba(251,191,36,.35);
+  color: #fcd34d; font-size: 12px; line-height: 1.55;
+}
+.vhl-warn b { color: #fde68a; }
+
+/* 🧵 타래 구조 미리보기 — 「어떻게 올라가는지」를 올리기 전에 보여 준다.
+   올리고 나서 «공정위 문구가 어디 갔지» 를 확인하는 건 늦다. */
+.vhl-thread { margin-top: 7px; border-left: 2px solid #3d3350; padding-left: 9px; }
+.vhl-th { display: flex; gap: 7px; align-items: baseline; margin: 4px 0; font-size: 12px; }
+.vhl-th b { color: #a78bfa; font-size: 11.5px; flex: 0 0 42px; }
+.vhl-th span { color: #b9b1c7; }
+.vhl-th em { font-style: normal; color: #6ee7b7; font-size: 11px; }
+
+/* 🔑 **키 띠는 맨 위** (사장님 지시 2026-09-03: "가장 상단에 있어야겠다").
+     키가 없으면 아무것도 못 한다 — 그러니 제일 먼저 눈에 들어와야 한다.
+   ⚠️ 없을 때와 있을 때의 **색을 다르게** 한다. 같으면 «넣었나?» 를 매번 확인하게 된다. */
+.vhl-keybar {
+  width: 100%; display: flex; align-items: center; gap: 7px;
+  background: #7c5cf5; border: 0; color: #fff; border-radius: 10px;
+  padding: 9px 12px; margin-bottom: 9px; cursor: pointer;
+  font-family: inherit; font-size: 13px; text-align: left;
+}
+.vhl-keybar:hover { background: #6b4ae8; }
+.vhl-keybar b { font-weight: 800; }
+.vhl-keybar span { margin-left: auto; font-size: 11.5px; opacity: .85; }
+
+/* 📣 패키지 홍보 한 줄 (사장님 지시 2026-09-03).
+   ⚠️ **키 버튼보다 조용해야 한다.** 이 화면에서 제일 먼저 눌러야 하는 건 키다 —
+      홍보가 더 눈에 띄면 «뭘 먼저 하지» 가 흐려지고 이탈한다.
+      그래서 채운 색을 쓰지 않고 얇은 테두리 + 낮은 대비로 둔다.
+   ⚠️ 한 줄 고정 — 길어지면 말줄임(…)으로 자른다. 두 줄이 되면 키 버튼이 화면 밖으로 밀린다. */
+.vhl-promo {
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid rgba(255,212,59,.45); border-radius: 9px;
+  background: rgba(255,212,59,.09);
+  padding: 7px 10px; margin-bottom: 9px;
+  color: #fde68a; font-size: 11.5px; text-decoration: none;
+  animation: vhl-promo-glow 2.4s ease-in-out infinite;
+}
+.vhl-promo:hover { background: rgba(255,212,59,.18); border-color: rgba(255,212,59,.8); animation-play-state: paused; }
+.vhl-promo-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vhl-promo-t b { color: #fff3c4; font-weight: 800; }
+.vhl-promo-go { margin-left: auto; flex: 0 0 auto; opacity: .9; font-weight: 800; }
+
+/* 노란 반짝임 (사장님 지시 2026-09-03: "결제링크 노란색으로 반짝이게").
+   ⚠️ 밝기만 흔든다 — 크기·자리를 흔들면 그 아래 «키 넣어 주세요» 버튼까지 같이 떨려 보인다.
+   ⚠️ 2.4초 주기다. 더 빠르게 하면 눈이 그쪽으로 끌려가 정작 눌러야 할 키 버튼을 못 본다. */
+@keyframes vhl-promo-glow {
+  0%, 100% { box-shadow: 0 0 0 rgba(255,212,59,0);    border-color: rgba(255,212,59,.35); }
+  50%      { box-shadow: 0 0 14px rgba(255,212,59,.45); border-color: rgba(255,212,59,.9); }
+}
+/* 움직임을 싫어하는 사람은 끈다 — 브라우저 설정을 존중한다. */
+@media (prefers-reduced-motion: reduce) {
+  .vhl-promo { animation: none; border-color: rgba(255,212,59,.6); }
+}
+
+/* 연결되면 조용해진다 — 할 일이 끝난 줄은 눈에 덜 띄어야 다음 단계가 보인다 */
+.vhl-keybar.ok {
+  background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.35);
+  color: #6ee7b7; padding: 8px 12px; font-size: 12px;
+}
+.vhl-keybar.ok:hover { background: rgba(52,211,153,.2); }
+.vhl-keybar.ok b { color: #a7f3d0; }
+
+/* 🖼 사진·영상 안내 — 쇼핑글은 사진이 본체라 이 자리를 비워 두면 안 된다.
+   ⚠️ 저작권 경고를 꼭 같이 둔다. 경쟁사는 「저작권 없으면 원본 쓰세요」로 책임을
+      사용자에게 넘긴다 — 우리는 그러지 않는다. */
+.vhl-media {
+  margin-top: 7px; padding: 7px 9px; border-radius: 8px;
+  background: #221d2e; border: 1px solid #322c40;
+  color: #b9b1c7; font-size: 11.5px; line-height: 1.6;
+}
+.vhl-media b { color: #efe9f7; }
+
+/* 🖼 사진·영상 담는 자리 — 눌러서 고르거나 끌어다 놓는다 */
+.vhl-drop {
+  margin-top: 7px; padding: 10px; border-radius: 9px; cursor: pointer;
+  border: 1px dashed #4a4160; background: #221d2e;
+  color: #b9b1c7; font-size: 11.5px; line-height: 1.5; text-align: center;
+}
+.vhl-drop:hover { border-color: #7c5cf5; }
+.vhl-drop.over { border-color: #7c5cf5; background: rgba(124,92,245,.14); }
+.vhl-drop.has { border-style: solid; border-color: rgba(52,211,153,.4); background: rgba(52,211,153,.08); }
+.vhl-drop b { color: #efe9f7; display: block; }
+.vhl-drop.has b { color: #6ee7b7; }
+.vhl-drop .vhl-mini { margin-top: 5px; }
+
+/* ⬇ 스크롤 안내 화살표 — **아래에 볼 게 남았을 때만** 뜬다.
+   처음 쓰는 사람은 패널이 더 있는 줄 모른다(사장님 지적 2026-09-03).
+   ⚠️ 패널 안이 아니라 화면에 고정한다 — 안에 넣으면 같이 밀려 소용이 없다. */
+#vhl-down {
+  /* ⚠️ **가운데에 두면 내용을 가린다.** 사진을 키우고 나니 [전부 비우기] 위에 얹혔다
+       (2026-09-03). 패널 오른쪽 끝으로 붙여 여백 위에 뜨게 한다. */
+  position: fixed; right: 14px; bottom: 14px; z-index: 2147483001;
+  display: none; align-items: center; gap: 5px;
+  background: #7c5cf5; border: 0; color: #fff; border-radius: 999px;
+  padding: 7px 13px; cursor: pointer;
+  font-family: "Pretendard", "Malgun Gothic", "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji", sans-serif; font-size: 12px; font-weight: 800;
+  box-shadow: 0 4px 16px rgba(124,92,245,.5);
+  animation: vhl-bounce 1.5s ease-in-out infinite;
+}
+#vhl-down.show { display: inline-flex; }
+#vhl-down span { font-size: 11px; font-weight: 700; opacity: .9; }
+#vhl-down:hover { background: #6b4ae8; animation: none; }
+
+@keyframes vhl-bounce {
+  0%, 100% { transform: translateY(0);   box-shadow: 0 4px 16px rgba(124,92,245,.5); }
+  50%      { transform: translateY(4px); box-shadow: 0 2px 10px rgba(124,92,245,.8); }
+}
+/* 움직임을 싫어하는 설정이면 멈춘다 — 접근성 기본 */
+@media (prefers-reduced-motion: reduce) { #vhl-down { animation: none; } }
+
+/* 🖼 원본에 붙어 있던 사진 — **참고용으로만** 보여 준다.
+   ⚠️ «그대로 쓰기» 버튼은 일부러 없다. 그 버튼이 있으면 저작권 위험을 한 번에 넘기게 된다. */
+.vhl-orig { margin-top: 7px; }
+.vhl-orig-h { color: #a49bb5; font-size: 11px; margin-bottom: 5px; }
+.vhl-orig-h b { color: #efe9f7; }
+.vhl-orig-l { display: flex; gap: 5px; }
+.vhl-orig-i {
+  width: 52px; height: 52px; border-radius: 7px; flex: 0 0 auto;
+  background-size: cover; background-position: center;
+  border: 1px solid #322c40; display: block;
+}
+.vhl-orig-i.vid {
+  display: grid; place-items: center; background: #262130; color: #a49bb5;
+  font-size: 15px; text-decoration: none;
+}
+
+/* 🔢 내가 넣은 사진 — 썸네일 + 순서 바꾸기.
+   ⚠️ 촬영 중에는 끌어서 옮기기가 잘 안 잡힌다. **화살표 버튼**이 확실하다. */
+.vhl-mine { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin: 7px 0; }
+.vhl-mi { position: relative; }
+.vhl-no {
+  position: absolute; top: -4px; left: -4px;
+  background: #7c5cf5; color: #fff; border-radius: 50%;
+  width: 17px; height: 17px; display: grid; place-items: center;
+  font-size: 10px; font-weight: 800;
+}
+.vhl-mv { display: flex; gap: 2px; margin-top: 3px; justify-content: center; }
+.vhl-mv button {
+  background: #262130; border: 1px solid #322c40; color: #b9b1c7;
+  border-radius: 5px; width: 16px; height: 16px; padding: 0;
+  font-size: 9px; line-height: 1; cursor: pointer;
+}
+.vhl-mv button:hover:not(:disabled) { border-color: #7c5cf5; color: #efe9f7; }
+.vhl-mv button:disabled { opacity: .3; cursor: default; }
+
+/* 🔎 **내가 넣은 사진은 크게 보여 준다** (사장님 지시 2026-09-03: "사진이 좀 더 크게").
+     52px 짜리로는 «맞게 넣었나» 를 확인할 수가 없다 — 그게 이 자리의 유일한 목적이다.
+     원본 참고용(.vhl-orig-l)은 4개를 늘어놓는 자리라 작게 그대로 둔다.
+   ⚠️ 한 줄에 3개가 들어가는 크기까지만 키운다. 더 키우면 줄이 깨져 패널이 길어지고,
+     그러면 촬영 때 스크롤이 늘어난다. */
+.vhl-mi .vhl-orig-i { width: 100px; height: 100px; border-radius: 9px; }
+.vhl-mi .vhl-orig-i.vid { font-size: 26px; }
+.vhl-mi .vhl-no {
+  top: -5px; left: -5px; width: 21px; height: 21px; font-size: 11px;
+  box-shadow: 0 0 0 2px #1b1725;
+}
+/* ⚠️ 버튼이 네 개(◀ ▶ ⬇ ✕)라 100px 안에 들어가야 한다 — 넘치면 줄이 깨져
+     한 줄에 두 장씩만 남고 패널이 길어진다. 22×4 + 간격 9 = 97px. */
+.vhl-mi .vhl-mv { gap: 3px; margin-top: 5px; }
+.vhl-mi .vhl-mv button { width: 22px; height: 22px; font-size: 11px; border-radius: 6px; }
+.vhl-mi .vhl-mv button[data-act="dl"] { color: #a78bfa; }
+
+/* 🛍 **사진 한 장마다 붙는 프롬프트** (사장님 지시 2026-11-28).
+   🔄 는 이 글을 그대로 제미나이에 넣는다 — 그래서 «읽히는» 크기여야 한다.
+   ⚠️ 100px 로 두면 3~5문장이 세로로 길게 늘어나 사진이 안 보인다.
+     칸을 132px 로 넓혀 두 장씩 들어가게 한다(패널 폭 기준). */
+.vhl-mi { width: 132px; }
+.vhl-mi .vhl-orig-i { width: 132px; height: 132px; }
+.vhl-imgp {
+  width: 100%; box-sizing: border-box; min-height: 58px; margin-top: 5px;
+  background: #141a26; color: #d6d0e4; border: 1px solid #322c40; border-radius: 7px;
+  padding: 5px 6px; font: inherit; font-size: 10.5px; line-height: 1.4;
+  resize: vertical;
+}
+.vhl-imgp:focus { outline: none; border-color: #7c5cf5; }
+.vhl-imgp::placeholder { color: #6f6a80; }
+/* 🏷 «원본» 딱지는 **썸네일 아래**에 붙어야 한다(bottom:26px 는 예전 100px 썸네일 기준이었다).
+   프롬프트 칸이 생기면서 카드가 길어져, 그대로 두면 딱지가 프롬프트 위로 내려온다. */
+.vhl-mi .vhl-tag { bottom: auto; top: 106px; }
+
+/* 🔢 판 번호 — 고쳤는지 «눈으로» 확인하는 자리. 작게, 그러나 항상 보이게. */
+.vhl-ver {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: #7c7f93;
+  letter-spacing: .2px;
+}
+
+/* 🏷 «원본» 딱지 — 내가 넣은 것과 원본에서 받아 온 것을 **눈으로 구분**한다.
+   재생성해서 바꿔야 하는 것이 어느 것인지 알아야 하기 때문이다. */
+.vhl-tag {
+  position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+  background: rgba(20,18,26,.88); color: #f7c66b; border: 1px solid #6b5320;
+  border-radius: 5px; padding: 1px 6px; font-size: 10px; font-weight: 800;
+  white-space: nowrap; pointer-events: none;
+}
+.vhl-mi.src .vhl-orig-i { border-color: #6b5320; box-shadow: 0 0 0 1px #6b5320; }
+
+/* ▶ **동영상도 그림이 보이게** (사장님 지시 2026-09-03: "아예 본글처럼 똑같이").
+   포스터를 배경으로 깔고 재생 표시를 그 위에 얹는다 — 원본 글에서 보던 모양 그대로.
+   ⚠️ .vid 처럼 배경을 단색으로 덮으면 안 된다. 그림이 가려진다. */
+.vhl-orig-i.has-poster {
+  position: relative; overflow: hidden;
+  background-size: cover; background-position: center; background-color: #262130;
+}
+.vhl-orig-i.has-poster video {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.vhl-orig-i.has-poster i {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-style: normal; font-size: 26px; color: #fff;
+  text-shadow: 0 2px 10px rgba(0,0,0,.75);
+  background: linear-gradient(transparent 40%, rgba(0,0,0,.35));
+}
+
+/* 첫 프레임을 아직 뽑는 중 — 빈 칸이 아니라 «만드는 중» 으로 보이게 한다. */
+.vhl-orig-i.has-poster.loading {
+  background-image: linear-gradient(110deg, #262130 30%, #332c44 50%, #262130 70%);
+  background-size: 220% 100%;
+  animation: vhl-shimmer 1.2s linear infinite;
+}
+@keyframes vhl-shimmer { to { background-position: -220% 0; } }
+@media (prefers-reduced-motion: reduce) { .vhl-orig-i.has-poster.loading { animation: none; } }
+
+/* 🗂 단계 접기·펼치기 (2026-09-08 "각 단계별로 접기 펼치기 버튼이 있었으면 좋겠어")
+   ⚠️ 머리가 <div> 에서 <button> 이 됐다. 브라우저 기본 꾸밈을 지우지 않으면
+     회색 바탕과 테두리가 제 맘대로 그려져 «단계 제목» 이 아니라 «어색한 단추» 로 보인다. */
+.vhl-step {
+  width: 100%; cursor: pointer; font: inherit; text-align: left;
+  background: none; border: 0; color: inherit; padding: 0;
+}
+.vhl-step:hover { filter: brightness(1.25); }
+.vhl-step i { margin-left: auto; font-style: normal; opacity: .55; font-size: 11px; }
+/* 접힌 머리는 살짝 가라앉힌다 — 펼쳐진 것과 한눈에 갈려야 한다. */
+.vhl-step.fold { opacity: .72; }
